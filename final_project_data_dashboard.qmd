@@ -1,0 +1,893 @@
+---
+title: "Frequent Mental Distress and Socioeconomic Conditions Across U.S. Counties"
+author: "Yvonne Hoheim and Anya Gupta"
+date: today
+format:
+  dashboard:
+    theme: cosmo
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+ 
+# Introduction
+
+## Row
+
+### Project Overview {width=50%}
+
+Frequent mental distress is an important public health concern that can affect people's daily lives and overall well-being. However, mental health outcomes may differ across communities depending on their socioeconomic conditions.
+
+Our project explores the relationship between frequent mental distress and socioeconomic factors across counties in the United States. We combined [CDC PLACES data](https://data.cdc.gov/d/fu4u-a9bh) with [USDA Economic Research Service data](https://ers.usda.gov/data-products/county-level-data-sets/county-level-data-sets-download-data) to examine patterns in mental distress, unemployment, household income, education, and poverty.
+
+Our big picture questions are:
+
+1. **Is there a relationship between county unemployment rates and frequent mental distress?**
+
+2. **How does median household income relate to frequent mental distress across counties?**
+
+3. **Is a higher county poverty rate associated with higher frequent mental distress?**
+
+Understanding these relationships can help highlight socioeconomic conditions that may be connected to differences in mental health across communities. Exploring county-level patterns can provide insight into areas where additional public health attention and resources may be needed.
+
+Mental health problems are common across the United States, as described by the National Institute of Mental Health ([NIMH: Mental Illness Statistics](https://www.nimh.nih.gov/health/statistics/mental-illness)). Because financial strain and job loss are widely discussed sources of chronic stress, we wanted to see whether counties facing more economic hardship also tend to report more frequent mental distress.
+
+Our analysis uses county-level data, so the patterns we identify do not necessarily represent every individual living in those counties. Additionally, relationships between socioeconomic conditions and mental distress do not prove that one causes the other.
+
+
+### Mental Health and Community {width=50%}
+
+![](https://copyrightalliance.org/wp-content/uploads/2021/05/mental-health-1.jpeg){.fill fig-alt="Illustration of a person watering a heart-shaped plant growing inside a head, labeled Mental Health"}
+ 
+
+# Data Context {scrolling="true"}
+
+## Row {height=760px}
+
+### {.tabset}
+
+::: {.card title="CDC PLACES"}
+
+[CDC PLACES: County Data](https://data.cdc.gov/d/fu4u-a9bh)
+
+The CDC PLACES dataset was created by the Centers for Disease Control and Prevention (CDC) to provide local estimates of health outcomes and other health-related measures. Our project uses the 2024 county data release, which includes model-based estimates for counties across all 50 states and Washington, D.C. The dataset uses information from sources such as the Behavioral Risk Factor Surveillance System (BRFSS), the U.S. Census Bureau, and the American Community Survey.
+
+We selected the age-adjusted prevalence measure for frequent mental distress, which represents the percentage of adults reporting that their mental health was not good for at least 14 days during the past 30 days. This dataset allows us to compare mental health patterns across counties, although its estimates are modeled rather than direct counts of every resident. The original file contains 6,290 frequent mental distress records (3,145 age-adjusted and 3,145 crude), one estimate per county. A benefit of this sample is that it gives an estimate for nearly every county, including small rural ones; a shortcoming is that the values are modeled, so they may make relationships with socioeconomic variables look stronger than they really are.
+
+[CDC PLACES methodology and data information](https://www.cdc.gov/places/about/index.html)
+
+**Data Quality and Reliability**
+
+The CDC PLACES dataset comes from the Centers for Disease Control and Prevention (CDC). It combines information from the Behavioral Risk Factor Surveillance System (BRFSS), Census Bureau population estimates, and American Community Survey data through statistical modeling to estimate health conditions across U.S. counties.
+
+We selected MHLTH, which measures frequent mental distress. It represents the percentage of adults who reported that their mental health was not good for 14 or more days during the past 30 days. We chose this measure because our project examines how mental health relates to socioeconomic conditions.
+
+**Source Reliability and Limitations**
+
+The CDC is a credible federal public health agency. Its PLACES dataset uses established national data sources and consistent methods, making it useful for comparing counties. However, estimates are model-based rather than direct measurements from every county. The CDC also advises against using these estimates to evaluate specific local programs or policies.
+
+**Data Quality and Missing Values**
+
+The original CDC dataset contains 6,290 frequent mental distress records: 3,145 age-adjusted and 3,145 crude estimates. After selecting MHLTH, we found no missing county locations or estimates, and all values were within the expected 0–100% range.
+
+When loading the original dataset, R reported 28 parsing issues in columns 11 and 12. These appeared in descriptive fields rather than the mental distress variables used in our analysis.
+
+:::
+
+::: {.card title="USDA ERS"}
+
+[USDA ERS: County-Level Data Sets](https://ers.usda.gov/data-products/county-level-data-sets/county-level-data-sets-download-data)
+
+The USDA Economic Research Service (ERS) provides county-level socioeconomic data across the United States. We used several ERS datasets to examine unemployment, median household income, educational attainment, and poverty. The unemployment data represents 2023 annual averages, while median household income is from 2022. The education data covers the 2019–2023 five-year period and includes the percentages of adults with and without a high school diploma and those with a bachelor's degree or higher. The poverty dataset provides county-level estimates for 2023.
+
+These datasets allow us to compare several socioeconomic conditions with mental distress across counties, although the measures come from different years and government data sources. The ERS files are in long format, with many rows per county (one for each measure and year), and cover every county in the country plus state and national summary rows. The unemployment and income file contains 329,726 rows, the education file contains 169,245 rows, and the poverty file contains 79,961 rows. A benefit of these data is that they come from established federal programs with documented methods; a shortcoming is that the measures come from different years and sources, so comparisons are of general patterns rather than exact measurements from one shared time period.
+
+[USDA ERS County-Level Data documentation](https://www.ers.usda.gov/data-products/county-level-data-sets/documentation)
+
+**Data Quality and Reliability**
+
+Our second source is the United States Department of Agriculture's Economic Research Service (USDA ERS), which provides county-level socioeconomic data. Unemployment data comes from the Bureau of Labor Statistics' Local Area Unemployment Statistics program. Income and poverty estimates come from the Census Bureau's Small Area Income and Poverty Estimates program, while education data comes from American Community Survey five-year estimates.
+
+**What the Datasets Measure**
+
+We selected USDA variables covering unemployment, income, education, and poverty. These include the 2023 unemployment rate, 2022 median household income, the percentages of adults with a bachelor's degree or higher and without a high school diploma (2019–2023), and the 2023 poverty percentage. These measures help us examine how socioeconomic conditions may relate to county mental health.
+
+**Source Reliability and Limitations**
+
+USDA ERS compiles data from established federal sources, including the Bureau of Labor Statistics and Census Bureau. Its documentation explains how the measures are collected.
+
+One limitation is that the variables cover different time periods. For example, education covers 2019–2023, while income is from 2022 and unemployment is from 2023. These differences should be considered when comparing counties.
+
+**Data Quality and Missing Values**
+
+The USDA datasets contain information from different years and sources, which may affect comparisons. We considered these differences when interpreting the results. Missing values in the final joined dataset are described on the Data Preparation page.
+
+:::
+
+## Row {height=680px}
+
+### {.tabset}
+
+::: {.card title="Load Data"}
+
+We load the tidyverse once here because we use its functions for cleaning, reshaping, and plotting throughout the rest of the project. We then read in the four files so we can inspect and clean them.
+
+```{r}
+library(tidyverse)
+
+# Load CDC dataset
+cdc_df <- read_csv(
+  "PLACES__Local_Data_for_Better_Health,_County_Data_2024_release_20261110.csv",
+  show_col_types = FALSE
+)
+
+# Load USDA unemployment dataset
+income_df <- read_csv(
+  "Unemployment2023.csv",
+  show_col_types = FALSE
+)
+
+# Load USDA education dataset
+education_df <- read_csv(
+  "Education2023.csv",
+  show_col_types = FALSE
+)
+
+# Load USDA poverty dataset
+poverty_df <- read_csv(
+  "Poverty2023.csv",
+  show_col_types = FALSE
+)
+```
+
+We then look at the structure of each dataset to understand its columns before cleaning.
+
+```{r}
+#| output: false
+
+# Examine datasets
+glimpse(cdc_df)
+glimpse(income_df)
+glimpse(education_df)
+glimpse(poverty_df)
+```
+
+:::
+
+::: {.card title="Clean CDC Data"}
+
+We cleaned each dataset before combining them. For the CDC data, we kept only age-adjusted frequent mental distress estimates. We also standardized county identification codes into five-digit formats so the datasets could be joined accurately. This is necessary because the codes in some files are stored as numbers, which drops leading zeros and would stop the codes from matching.
+
+```{r}
+# Keep only frequent mental distress data
+mental_health_df <- cdc_df |>
+  filter(
+    MeasureId == "MHLTH",
+    Data_Value_Type == "Age-adjusted prevalence"
+  ) |>
+  mutate(
+    LocationID = str_pad(
+      as.character(LocationID),
+      width = 5,
+      pad = "0"
+    )
+  ) |>
+  select(
+    LocationID,
+    LocationName,
+    StateAbbr,
+    Data_Value
+  )
+```
+
+:::
+
+::: {.card title="Clean USDA Data"}
+
+For the USDA data, we selected county-level records and kept the socioeconomic variables relevant to our research questions, padding the county codes in the same way as above.
+
+```{r}
+# Keep county-level income and unemployment data
+income_clean <- income_df |>
+  filter(FIPS_Code > 1000) |>
+  filter(
+    Attribute == "Median_Household_Income_2022" |
+      Attribute == "Unemployment_rate_2023"
+  ) |>
+  mutate(
+    FIPS_Code = str_pad(
+      as.character(FIPS_Code),
+      width = 5,
+      pad = "0"
+    )
+  ) |>
+  select(
+    FIPS_Code,
+    Area_Name,
+    Attribute,
+    Value
+  )
+```
+
+```{r}
+# Keep county-level education data
+education_clean <- education_df |>
+  filter(`FIPS Code` > 1000) |>
+  filter(
+    Attribute == "Percent of adults with a bachelor's degree or higher, 2019-23" |
+      Attribute == "Percent of adults who are not high school graduates, 2019-23"
+  ) |>
+  mutate(
+    `FIPS Code` = str_pad(
+      as.character(`FIPS Code`),
+      width = 5,
+      pad = "0"
+    )
+  ) |>
+  select(
+    `FIPS Code`,
+    `Area name`,
+    Attribute,
+    Value
+  )
+```
+
+```{r}
+# Keep county-level poverty data
+poverty_clean <- poverty_df |>
+  filter(FIPS_Code > 1000) |>
+  filter(Attribute == "PCTPOVALL_2023") |>
+  mutate(
+    FIPS_Code = str_pad(
+      as.character(FIPS_Code),
+      width = 5,
+      pad = "0"
+    )
+  ) |>
+  select(
+    FIPS_Code,
+    Area_Name,
+    Attribute,
+    Value
+  )
+```
+
+:::
+
+::: {.card title="Join Datasets"}
+
+We reorganized the USDA datasets so each socioeconomic measure had its own column. We use `pivot_wider()` because the USDA files are in long format, with one row per measure for each county, and we need one row per county to compare measures.
+
+```{r}
+# Organize income data into separate columns
+income_wide <- income_clean |>
+  pivot_wider(
+    names_from = Attribute,
+    values_from = Value
+  )
+
+# Organize education data into separate columns
+education_wide <- education_clean |>
+  rename(
+    FIPS_Code = `FIPS Code`,
+    Area_Name = `Area name`
+  ) |>
+  pivot_wider(
+    names_from = Attribute,
+    values_from = Value
+  ) |>
+  select(-Area_Name)
+
+# Organize poverty data
+poverty_wide <- poverty_clean |>
+  select(
+    FIPS_Code,
+    Poverty_Percent = Value
+  )
+```
+
+We then combined the three USDA datasets into one, using the county code to match rows.
+
+```{r}
+# Combine USDA datasets
+usda_df <- income_wide |>
+  left_join(education_wide, by = "FIPS_Code") |>
+  left_join(poverty_wide, by = "FIPS_Code")
+```
+
+Finally, we combined the USDA data with the CDC mental health data using county FIPS identification codes. We use `left_join()` so every CDC county is kept even if some USDA information is missing.
+
+```{r}
+# Join USDA data with CDC mental health data
+final_df <- mental_health_df |>
+  left_join(
+    usda_df,
+    join_by(LocationID == FIPS_Code)
+  ) |>
+  filter(!is.na(LocationName)) |>
+  select(
+    LocationID,
+    LocationName,
+    StateAbbr,
+    Data_Value,
+    Unemployment_rate_2023,
+    Median_Household_Income_2022,
+    `Percent of adults who are not high school graduates, 2019-23`,
+    `Percent of adults with a bachelor's degree or higher, 2019-23`,
+    Poverty_Percent
+  )
+```
+
+```{r}
+#| output: false
+
+# Examine final joined dataset
+glimpse(final_df)
+```
+
+:::
+
+::: {.card title="Final Joined Dataset"}
+
+After cleaning and combining the CDC and USDA datasets, our final dataset contains **3,144 rows and 9 columns**. Each row represents a county and includes its mental distress estimate and socioeconomic information. Because the datasets cover different years, the results should be interpreted as comparisons of county-level patterns rather than exact measurements from one shared time period.
+
+The datasets were joined using county FIPS codes. We converted the codes to character values and padded them to five digits so the geographic identifiers matched correctly.
+
+The dataset decreased from 3,145 to 3,144 rows because we removed one record without a county name, leaving only county-level observations for our analysis.
+
+Our final dataset also includes two education measures, the percentage of adults without a high school diploma and the percentage with a bachelor's degree or higher. We kept them in the joined data but did not build a question around them, because our three questions focus on unemployment, income, and poverty. They are a natural next step for future work.
+
+:::
+
+::: {.card title="Missing Values"}
+
+After joining the datasets, we checked the final dataset for missing values. We check this because missing values are left out of averages and plots, so we need to know how many counties each result is based on. We use `pivot_longer()` to make the counts easy to read.
+
+```{r}
+final_df |>
+  summarize(across(everything(), ~ sum(is.na(.x)))) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Missing Values"
+  ) |>
+  knitr::kable()
+```
+
+Mental health estimates had 0 missing values, unemployment had 10, and household income, education, and poverty each had 1 missing value. These missing observations may affect comparisons between counties and should be considered when interpreting the results.
+
+:::
+
+::: {.card title="Changes Made"}
+
+We made several changes to prepare the datasets for joining and analysis:
+
+- Filtered the CDC dataset to include only the frequent mental distress measure (MHLTH).
+- Selected the county-level income and unemployment variables needed for our research.
+- Selected the education variables measuring adults with a bachelor's degree or higher and adults without a high school diploma.
+- Selected the 2023 poverty percentage from the USDA poverty dataset.
+- Removed state and national summary records from the USDA datasets and removed the record without a county name from the CDC dataset.
+- Standardized county FIPS codes into five-character character values so they could be matched across datasets.
+- Reshaped the USDA datasets from long format to wide format so each selected measurement had its own column.
+- Combined the USDA datasets and joined them with the CDC mental health dataset using county FIPS codes.
+
+:::
+
+::: {.card title="Variables (Codebook)"}
+
+Our final dataset includes several variables that are important for answering our research questions:
+
+- **LocationID:** The five-digit county FIPS code used to match records between the CDC and USDA datasets.
+- **LocationName:** The county name from the CDC dataset.
+- **StateAbbr:** The abbreviation for the state where the county is located.
+- **Data_Value:** The age-adjusted percentage of adults experiencing frequent mental distress.
+- **Unemployment_rate_2023:** The percentage of the labor force that was unemployed in 2023.
+- **Median_Household_Income_2022:** The median household income for the county in 2022.
+- **Percent of adults who are not high school graduates, 2019-23:** The percentage of adults without a high school diploma.
+- **Percent of adults with a bachelor's degree or higher, 2019-23:** The percentage of adults with at least a bachelor's degree.
+- **Poverty_Percent:** The percentage of people in the county living in poverty.
+
+We selected these variables because they allow us to examine how mental distress may be associated with income, unemployment, education, and poverty across counties.
+
+:::
+
+::: {.card title="Documentation"}
+
+The CDC PLACES documentation explains its measures, data sources, and methodology. USDA ERS documentation describes its county-level variables and original sources. We used these resources to understand the measures and recognize limitations, including differences in the years covered by the datasets.
+
+- [CDC PLACES: Methodology](https://www.cdc.gov/places/methodology/index.html)
+- [USDA ERS County-Level Data Documentation](https://www.ers.usda.gov/data-products/county-level-data-sets/documentation)
+
+:::
+
+::: {.card title="Bias and Ethics"}
+
+Our datasets may contain biases that affect how we interpret the relationship between mental health and socioeconomic conditions. CDC estimates rely on surveys and statistical models, which may not represent every community equally. Data from different years may also fail to reflect current conditions.
+
+We considered several human rights principles. Privacy matters because mental health is sensitive, even when reported by county. Accountability means taking responsibility for our analysis. Safety and security involve protecting data and avoiding harmful conclusions. Transparency and explainability require us to describe our sources and methods.
+
+Fairness and non-discrimination mean avoiding stereotypes or assuming socioeconomic conditions determine an individual's mental health. Human control means people should make final decisions about how data is used. Professional responsibility requires honest reporting of limitations, while promoting human values means using research to better understand community needs and support well-being.
+
+:::
+
+# Question 1 {scrolling="true"}
+
+## Row {height=340px}
+
+### {.tabset}
+
+::: {.card title="Research Question & Purpose"}
+
+**Is there a relationship between county unemployment rates and frequent mental distress?**
+
+Job loss is a widely discussed source of chronic stress, so we wanted to see whether counties with higher unemployment rates also report more frequent mental distress. We first look at overall averages, then measure the relationship with a correlation coefficient and slope, and finally compare counties visually with a scatterplot.
+
+:::
+
+::: {.card title="Summary Statistics"}
+
+We created a summary dataframe to calculate the average values of mental distress, unemployment, household income, and poverty across the counties in our dataset. This helps us understand the overall socioeconomic and mental health patterns before conducting further analysis. We used `mean()` with `na.rm = TRUE` to calculate the averages while excluding missing values.
+
+```{r}
+# Summarize the selected variables
+summary_df <- final_df |>
+  summarize(
+    Average_Mental_Distress = mean(Data_Value, na.rm = TRUE),
+    Average_Unemployment = mean(Unemployment_rate_2023, na.rm = TRUE),
+    Average_Income = mean(Median_Household_Income_2022, na.rm = TRUE),
+    Average_Poverty = mean(Poverty_Percent, na.rm = TRUE)
+  )
+
+knitr::kable(summary_df, digits = 1)
+```
+
+:::
+
+::: {.card title="Correlation and Slope"}
+
+A correlation coefficient (r) is a number between -1 and 1 that shows how strongly two variables move together in a straight-line pattern, and a slope shows how much mental distress changes for each one-point rise in unemployment. We calculate them because a scatterplot alone cannot tell us how strong a relationship is.
+
+```{r}
+cor_unemp <- cor(
+  final_df$Unemployment_rate_2023,
+  final_df$Data_Value,
+  use = "complete.obs"
+)
+
+unemp_slope <- coef(
+  lm(Data_Value ~ Unemployment_rate_2023, data = final_df)
+)[["Unemployment_rate_2023"]]
+
+round(c(Correlation = cor_unemp, Slope = unemp_slope), 3)
+```
+
+:::
+
+::: {.card title="Distress Categories"}
+
+We created a new categorical variable called `Mental_Distress_Category` to group counties based on their percentage of frequent mental distress. Counties with rates below 15% were categorized as low, rates from 15% to below 20% as moderate, and rates of 20% or higher as high. We use `case_when()` because the label depends on the value of the mental distress estimate; the alternative would be to use only the continuous percentage, which makes it harder to compare groups of counties.
+
+Our results showed 855 counties in the high category, 2,133 in the moderate category, and 156 in the low category. This makes it easier to compare counties based on their mental distress levels.
+
+```{r}
+# Create categories for mental distress levels
+final_df <- final_df |>
+  mutate(
+    Mental_Distress_Category = case_when(
+      Data_Value < 15 ~ "Low",
+      Data_Value < 20 ~ "Moderate",
+      TRUE ~ "High"
+    ),
+    Mental_Distress_Category = factor(
+      Mental_Distress_Category,
+      levels = c("Low", "Moderate", "High")
+    )
+  )
+
+# Check the new categories
+count(
+  final_df,
+  Mental_Distress_Category
+)
+```
+
+:::
+
+::: {.card title="Scatterplot Code"}
+
+```{r}
+#| ref.label: unemp-plot
+#| echo: true
+#| eval: false
+```
+
+:::
+
+## Row {height=560px}
+
+### Column {width=60%}
+
+#### Unemployment and Mental Distress
+
+```{r}
+#| label: unemp-plot
+#| echo: false
+
+# Create a scatterplot of unemployment and mental distress
+ggplot(
+  final_df,
+  aes(
+    x = Unemployment_rate_2023,
+    y = Data_Value
+  )
+) +
+  geom_point(aes(color = Mental_Distress_Category), alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  scale_color_manual(
+    values = c("Low" = "#2a9d8f", "Moderate" = "#e9c46a", "High" = "#e76f51")
+  ) +
+  labs(
+    title = "Unemployment and Mental Distress Across Counties",
+    x = "Unemployment Rate (%)",
+    y = "Frequent Mental Distress (%)",
+    color = "Distress Level"
+  )
+```
+
+### Column {width=40%}
+
+#### Visualization Method
+
+We created a scatterplot to examine the relationship between unemployment rates and frequent mental distress across U.S. counties. Each point represents one county, with unemployment rates on the x-axis and mental distress percentages on the y-axis. Points are colored by distress level, and the black line shows the overall linear trend.
+
+#### Findings and Interpretation
+
+The scatterplot suggests a positive relationship, meaning counties with higher unemployment rates generally tend to have higher levels of frequent mental distress. The correlation coefficient is r = `r round(cor_unemp, 2)`, and each one-point increase in unemployment is associated with about `r round(unemp_slope, 2)` percentage points more mental distress. However, the points are spread out, suggesting that unemployment alone does not explain differences in mental health across counties. Other socioeconomic factors, such as income, education, and poverty, may also contribute to these differences.
+
+This pattern shows an association rather than a cause-and-effect relationship. Ten counties were excluded because they had missing unemployment data.
+ 
+# Question 2 {scrolling="true"}
+
+## Row {height=340px}
+
+### {.tabset}
+
+::: {.card title="Research Question & Purpose"}
+
+**How does median household income relate to frequent mental distress across counties?**
+
+We created a scatterplot to examine whether counties with lower median household incomes tend to have higher levels of frequent mental distress. This visualization helps us explore the relationship between income and mental health across counties.
+
+:::
+
+::: {.card title="Income by Distress Level"}
+
+We use `group_by()` and `summarize()` to find the typical income in each distress group. We use the median as well as the mean because a few very wealthy counties can pull the mean upward. We also calculate the correlation and a slope per $10,000 of income.
+
+```{r}
+income_by_category <- final_df |>
+  group_by(Mental_Distress_Category) |>
+  summarize(
+    Counties = n(),
+    Median_Income = median(Median_Household_Income_2022, na.rm = TRUE),
+    Mean_Income = mean(Median_Household_Income_2022, na.rm = TRUE)
+  )
+
+cor_income <- cor(
+  final_df$Median_Household_Income_2022,
+  final_df$Data_Value,
+  use = "complete.obs"
+)
+
+income_slope <- coef(
+  lm(Data_Value ~ Median_Household_Income_2022, data = final_df)
+)[["Median_Household_Income_2022"]] * 10000
+
+knitr::kable(income_by_category, digits = 0, format.args = list(big.mark = ","))
+```
+
+:::
+
+::: {.card title="Scatterplot Code"}
+
+```{r}
+#| ref.label: income-scatter
+#| echo: true
+#| eval: false
+```
+
+:::
+
+::: {.card title="Boxplot Code"}
+
+```{r}
+#| ref.label: income-box
+#| echo: true
+#| eval: false
+```
+
+:::
+
+## Row {height=520px}
+
+### Income Scatterplot {width=50%}
+
+```{r}
+#| label: income-scatter
+#| echo: false
+#| fig-alt: "Scatterplot showing median household income on the x-axis and frequent mental distress on the y-axis."
+
+ggplot(
+  final_df,
+  aes(
+    x = Median_Household_Income_2022,
+    y = Data_Value
+  )
+) +
+  geom_point(aes(color = Mental_Distress_Category), alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  scale_color_manual(
+    values = c("Low" = "#2a9d8f", "Moderate" = "#e9c46a", "High" = "#e76f51")
+  ) +
+  labs(
+    title = "Household Income and Mental Distress Across Counties",
+    subtitle = "Comparing 2022 median household income with frequent mental distress",
+    x = "Median Household Income ($)",
+    y = "Frequent Mental Distress (%)",
+    color = "Distress Level"
+  )
+```
+
+### Income by Distress Level (Boxplot) {width=50%}
+
+```{r}
+#| label: income-box
+#| echo: false
+
+final_df |>
+  filter(!is.na(Median_Household_Income_2022)) |>
+  ggplot(
+    aes(
+      x = Mental_Distress_Category,
+      y = Median_Household_Income_2022,
+      fill = Mental_Distress_Category
+    )
+  ) +
+  geom_boxplot() +
+  scale_fill_manual(
+    values = c("Low" = "#2a9d8f", "Moderate" = "#e9c46a", "High" = "#e76f51")
+  ) +
+  labs(
+    title = "Median Household Income by Distress Level",
+    x = "Distress Level",
+    y = "Median Household Income ($)",
+    fill = "Distress Level"
+  )
+```
+
+## Row {height=330px}
+
+### Visualization Method {width=40%}
+
+The x-axis represents median household income in 2022, while the y-axis represents the percentage of adults experiencing frequent mental distress. Each point represents one U.S. county. Counties with missing income or mental distress data are not displayed. We also add a boxplot so we can compare income across the low, moderate, and high distress groups.
+
+We used two plots to look at the same question. The scatterplot shows every county and the overall trend, while the boxplot summarizes how income differs between the distress groups.
+
+### Findings and Interpretation {width=60%}
+
+The trend line slopes downward, with a correlation of r = `r round(cor_income, 2)`, meaning counties with lower median household incomes tend to have higher frequent mental distress. A $10,000 increase in median household income is associated with about `r round(abs(income_slope), 2)` percentage points `r ifelse(income_slope < 0, "less", "more")` mental distress. The boxplot shows the same pattern, with median income changing across the low, moderate, and high groups. Because the points still spread widely around the line, income is only one piece of the story.
+ 
+# Question 3 {scrolling="true"}
+
+## Row {height=340px}
+
+### {.tabset}
+
+::: {.card title="Research Question & Purpose"}
+
+**Is a higher county poverty rate associated with higher frequent mental distress?**
+
+We created another scatterplot to examine the relationship between county poverty rates and frequent mental distress. This allows us to explore whether counties with higher poverty percentages also tend to report higher levels of mental distress.
+
+:::
+
+::: {.card title="Correlation and Slope"}
+
+As before, we calculate a correlation coefficient and a slope to measure how strong the relationship is and how much mental distress changes for each one-point increase in the poverty rate.
+
+```{r}
+cor_pov <- cor(
+  final_df$Poverty_Percent,
+  final_df$Data_Value,
+  use = "complete.obs"
+)
+
+pov_slope <- coef(
+  lm(Data_Value ~ Poverty_Percent, data = final_df)
+)[["Poverty_Percent"]]
+
+round(c(Correlation = cor_pov, Slope = pov_slope), 3)
+```
+
+:::
+
+::: {.card title="Highest Distress Counties"}
+
+We use `arrange()` to sort counties from highest to lowest mental distress and `slice()` to keep the top five, so we can see which specific counties stand out and whether they also have high poverty.
+
+```{r}
+final_df |>
+  filter(!is.na(Poverty_Percent)) |>
+  arrange(desc(Data_Value)) |>
+  slice(1:5) |>
+  select(
+    County = LocationName,
+    State = StateAbbr,
+    `Mental Distress (%)` = Data_Value,
+    `Poverty (%)` = Poverty_Percent
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+:::
+
+::: {.card title="Scatterplot Code"}
+
+```{r}
+#| ref.label: pov-scatter
+#| echo: true
+#| eval: false
+```
+
+:::
+
+::: {.card title="Bar Chart Code"}
+
+```{r}
+#| ref.label: pov-bar
+#| echo: true
+#| eval: false
+```
+
+:::
+
+## Row {height=520px}
+
+### Poverty Scatterplot {width=50%}
+
+```{r}
+#| label: pov-scatter
+#| echo: false
+#| fig-alt: "Scatterplot showing county poverty percentage on the x-axis and frequent mental distress on the y-axis."
+
+ggplot(
+  final_df,
+  aes(
+    x = Poverty_Percent,
+    y = Data_Value
+  )
+) +
+  geom_point(aes(color = Mental_Distress_Category), alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  scale_color_manual(
+    values = c("Low" = "#2a9d8f", "Moderate" = "#e9c46a", "High" = "#e76f51")
+  ) +
+  labs(
+    title = "Poverty and Mental Distress Across Counties",
+    subtitle = "Comparing 2023 poverty rates with frequent mental distress",
+    x = "Population Living in Poverty (%)",
+    y = "Frequent Mental Distress (%)",
+    color = "Distress Level"
+  )
+```
+
+### Average Poverty by Distress Level {width=50%}
+
+```{r}
+#| label: pov-bar
+#| echo: false
+
+final_df |>
+  group_by(Mental_Distress_Category) |>
+  summarize(Average_Poverty = mean(Poverty_Percent, na.rm = TRUE)) |>
+  ggplot(
+    aes(
+      x = Mental_Distress_Category,
+      y = Average_Poverty,
+      fill = Mental_Distress_Category
+    )
+  ) +
+  geom_col() +
+  scale_fill_manual(
+    values = c("Low" = "#2a9d8f", "Moderate" = "#e9c46a", "High" = "#e76f51")
+  ) +
+  labs(
+    title = "Average Poverty Rate by Distress Level",
+    x = "Distress Level",
+    y = "Average Poverty Rate (%)",
+    fill = "Distress Level"
+  )
+```
+
+## Row {height=330px}
+
+### Visualization Method {width=40%}
+
+The x-axis of the scatterplot represents the percentage of the population living in poverty in 2023, while the y-axis represents frequent mental distress. Each point represents one U.S. county. Counties with missing poverty or mental distress data are not displayed.
+
+The scatterplot shows every county, and the bar chart shows the average poverty rate in each distress group.
+
+### Findings and Interpretation {width=60%}
+
+The trend line slopes upward, with a correlation of r = `r round(cor_pov, 2)`, so counties with a larger share of residents in poverty tend to have higher frequent mental distress. Each one-point increase in the poverty rate is associated with about `r round(pov_slope, 2)` percentage points more mental distress. The bar chart shows the same pattern, with average poverty rising from the low group to the high group. The table of the five highest-distress counties shows that the counties with the very highest distress are not all alike, which is a reminder that poverty is only one factor.
+ 
+# Coding Notes {scrolling="true"}
+ 
+## Row
+
+### Tools Not Covered in Class
+
+**`case_when()`:** We used it to label each county as Low, Moderate, or High frequent mental distress based on its percentage, so we could compare groups of counties instead of relying only on a continuous number. Without it, we would have had to nest several `if_else()` calls or repeat `mutate()` steps, which is longer and harder to read. We learned it by reading <https://dplyr.tidyverse.org/reference/case-and-replace-when.html> and its examples, which show that conditions are checked in order and the first match is used.
+
+**`str_pad()`:** County FIPS codes were stored as numbers in some files, which drops the leading zero and would stop the CDC and USDA codes from matching when we joined them. `str_pad()` restores the five-digit format, which we could not do with the filtering and mutating tools from class. We learned it from <https://stringr.tidyverse.org/reference/str_pad.html>, which explains how to pad a string to a minimum width with a chosen character.
+
+**`ref.label`:** We wanted each plot's code to appear in its own code tab while the plot itself is shown in a separate card, without writing the code twice and risking the two copies not matching. `ref.label` lets one code chunk reuse the code of another labeled chunk. We learned it from <https://pkg.yihui.org/rmarkdown-cookbook/reuse-chunks.html>.
+
+**`::: {.card}` and `{.tabset}`:** The basic row and card layout from class could not hold explanations, code, and results in one switchable view. A `.card` block with a title lets us make text-only tabs, and `.tabset` arranges cards into tabs, which keeps our pages organized. We learned them from <https://quarto.org/docs/dashboards/layout.html>.
+
+
+# Conclusion {scrolling="true"}
+
+## Row
+
+### Main Takeaways {width=50%}
+
+Our analysis explored the relationship between frequent mental distress and socioeconomic conditions across `r format(nrow(final_df), big.mark = ",")` U.S. counties. Overall, we found that mental distress is associated with several socioeconomic factors, including unemployment, household income, and poverty.
+
+Three major takeaways from our analysis include:
+
+1. Counties with higher unemployment rates generally tended to have higher levels of frequent mental distress (r = `r round(cor_unemp, 2)`), which answers our first question.
+2. Counties with lower median household incomes tended to have higher mental distress (r = `r round(cor_income, 2)`), and counties with higher poverty rates also tended to have higher mental distress (r = `r round(cor_pov, 2)`), which answers our second and third questions.
+3. No single socioeconomic factor explains differences in mental distress. Mental health is influenced by many circumstances beyond the variables included in our analysis.
+
+Questions 2 and 3 are closely related, since counties with low median incomes also tend to have high poverty rates. The income and poverty results therefore capture much of the same underlying hardship and should not be treated as two fully independent pieces of evidence. We also found that the average frequent mental distress estimate across counties was approximately **`r round(summary_df$Average_Mental_Distress, 1)`%**.
+
+### Bias, Limitations, and Future Research {width=50%}
+
+We believe our exploration is likely overestimating how strongly socioeconomic conditions relate to mental distress. The CDC estimates are produced by statistical models that often use socioeconomic and demographic information, which can make relationships with income and poverty look tighter than they are in the survey data. Our results are also based on county averages, so a strong county-level pattern does not mean every unemployed or low-income person experiences distress. Finally, the datasets cover different years, which could weaken or distort some comparisons.
+
+There are other limitations to our analysis. Some counties had missing socioeconomic information, which meant that certain observations were not included in individual visualizations. Since our analysis examines associations, we cannot conclude that unemployment, income, education, or poverty directly cause mental distress.
+
+Future research could examine additional factors, such as access to healthcare, housing costs, and availability of mental health services. We could also explore the education measures already in our dataset and map the results by county. Overall, this project helped us better understand how socioeconomic conditions and mental health patterns vary across U.S. counties.
+ 
+# Group Information {scrolling="true"}
+ 
+## Row
+ 
+### Project Information
+ 
+**Project Topic:** The Relationship Between Frequent Mental Distress and Socioeconomic Conditions Across U.S. Counties
+ 
+**Group Interest:** Our group is interested in how economic conditions in a community relate to the mental well-being of the people who live there.
+ 
+**Lab Section:** AA-6
+ 
+**Teaching Assistant:** Aaruksha Dahiya
+ 
+## Row
+ 
+### Yvonne Hoheim
+ 
+- Affiliation: University of Washington
+- UW Email: yhoheim@uw.edu
+- Interest: I am interested in understanding how socioeconomic conditions can affect mental health across different communities.
+- Biography: I am interested in learning more about data analysis and how informatics can be used to understand real-world issues.
+ 
+### Anya Gupta
+ 
+- Affiliation: University of Washington
+- UW Email: anyag8@uw.edu
+- Interest: I'm interested in the intersection of healthcare and data science, specifically how we can use data science tools to improve the field of healthcare and the overall well-being of our society.
+- Biography: I hope to develop my data science skills and learn how technology can improve healthcare and community well-being.
